@@ -1,0 +1,2 @@
+# Image build context (src/Dockerfile): no host dependencies or builds.
+**/node_modules

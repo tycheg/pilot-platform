@@ -1,0 +1,17 @@
+# The manifest of the taxi engine (taxi-engine): the standard server with the
+# stateless kind, PostgreSQL, the Vault KMS and the platform's own webhook
+# bus (webhook/, a plugin of the contract alone):
+#
+#   reasonr-build -f components.yaml -o taxi-engine
+
+module: example.com/taxi/build
+binary: taxi-engine
+engine: github.com/tycheg/reasonr-engine v0.1.2
+port: github.com/tycheg/reasonr-engine/port v0.1.0
+plugins:
+  - github.com/tycheg/reasonr-stateless/src v0.1.0
+  - github.com/tycheg/reasonr-postgres/src v0.1.0
+  - github.com/tycheg/reasonr-vault/src v0.1.0
+  - example.com/taxi/engine/webhook v0.0.0
+replace:
+  example.com/taxi/engine: .

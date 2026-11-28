@@ -1,0 +1,52 @@
+# The production configuration of the taxi engine (the taxi-engine image): PostgreSQL, the webhook
+# bus to analytics, integrations over HTTP, the own UI build, sign-in by OIDC.
+# The check before a start uses the same engine: taxi-engine check --config engine.yaml <model>.
+engine: stateless
+
+stores:
+  main: { type: postgres, dsn_env: REASONR_DSN, tenancy: rls }
+  audit: { type: postgres, dsn_env: REASONR_AUDIT_DSN }
+
+state: main
+projections:
+  default: main
+events: audit
+
+bus: { type: webhook, url: http://analytics:8091/events, timeout: 5s }
+
+integrations:
+  workers: 64
+  retry: { initial: 1s, multiplier: 2, max_interval: 1m, max_elapsed: 1h }
+  auth: { key_env: REASONR_INTEGRATIONS_KEY, kid: taxi-1 }
+  default: { type: http, url: http://taxi-integrations:8090, timeout: 10s }
+
+notifications:
+  hub: { type: postgres }
+  delivery: [websocket, longpoll]
+
+ingress:
+  - type: http
+    listen: ":8080"
+    codec: json
+    ui:
+      dir: /ui
+      auth: { oidc: { issuer: https://idp.example.com, client_id: taxi-web, scopes: [openid, profile] } }
+
+auth:
+  - type: jwt
+    jwks: https://idp.example.com/.well-known/jwks.json
+    tenant: { claim: tid, any: "*" }
+    actor:  { claim: sub, type: { claim: actor_type } }
+    roles:  { claim: roles }
+
+tenants:
+  default: {}
+  acme-prod: { extension: acme }
+
+crypto:
+  kms: { type: vault, address: "https://vault:8200", key: reasonr, token_env: VAULT_TOKEN }
+  forget_log: audit
+
+telemetry:
+  logs: { format: json, level: info }
+  metrics: { type: prometheus, listen: ":9100" }

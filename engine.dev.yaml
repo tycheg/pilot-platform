@@ -1,0 +1,31 @@
+# The taxi engine configuration for debugging the model (reasonr dev): a real
+# PostgreSQL database from compose.dev.yaml, test mode — fakes instead of integrations,
+# the UI sign-in chooses the caller, the own UI build; no bus — no analytics in debugging.
+# In the image — /etc/reasonr/dev/engine.yaml.
+engine: stateless
+
+stores:
+  main: { type: postgres, dsn_env: REASONR_DSN }
+
+state: main
+projections:
+  default: main
+events: main
+
+notifications:
+  hub: { type: postgres }
+  delivery: [websocket, longpoll]
+
+ingress:
+  - type: http
+    listen: ":8080"
+    ui: { dir: /ui }
+
+tenants:
+  default: {}
+  acme: { extension: acme }
+crypto:
+  # A permanent debugging master key is not a secret: the data in the debugging database
+  # survives rebuilding the engine on model changes and restarts.
+  kms: { type: local, key: "cmVhc29uci1kZXYtb25seS1tYXN0ZXIta2V5LTMyYiE=" }
+  forget_log: main

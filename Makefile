@@ -1,0 +1,60 @@
+GO ?= go
+# The framework tools (reasonr-build: the engine from the manifest; reasonr
+# and reasonrd: make tools) and the pilot parts the platform is built from,
+# by version: pilot-model at the tag MODEL (the model the configurations
+# are checked against) and pilot-ui at the tag UI (the UI build in the
+# image), checked out by make deps into .deps/. PILOT_MODEL and PILOT_UI —
+# checkouts of them — take others.
+REASONR ?= v0.1.0
+REASONR_BUILD ?= v0.1.2
+MODEL ?= v0.1.0
+UI ?= v0.1.0
+PILOT_MODEL ?= .deps/pilot-model
+PILOT_UI ?= .deps/pilot-ui
+export PILOT_MODEL := $(abspath $(PILOT_MODEL))
+export PILOT_UI := $(abspath $(PILOT_UI))
+
+.PHONY: all check deps ui tools fmt-check vet lint test test-race images
+
+all: check
+
+check: fmt-check vet lint test
+
+deps:
+	if [ "$(PILOT_MODEL)" = "$(CURDIR)/.deps/pilot-model" ]; then \
+	  rm -rf .deps/pilot-model && git clone -q --depth 1 --branch $(MODEL) https://github.com/tycheg/pilot-model .deps/pilot-model; \
+	fi
+	if [ "$(PILOT_UI)" = "$(CURDIR)/.deps/pilot-ui" ]; then \
+	  rm -rf .deps/pilot-ui && git clone -q --depth 1 --branch $(UI) https://github.com/tycheg/pilot-ui .deps/pilot-ui; \
+	fi
+	cd "$(PILOT_MODEL)" && reasonr mod download
+
+# The UI build the engine serves in the tests (web/dist of pilot-ui).
+ui:
+	cd "$(PILOT_UI)/web" && npm ci --no-audit --no-fund && npm run build
+
+tools:
+	$(GO) install github.com/tycheg/reasonr-compiler/cmd/reasonr@$(REASONR)
+	$(GO) install github.com/tycheg/reasonr-dist/cmd/reasonrd@$(REASONR)
+	$(GO) install github.com/tycheg/reasonr-engine/cmd/reasonr-build@$(REASONR_BUILD)
+
+fmt-check:
+	@out=$$(gofmt -l src); if [ -n "$$out" ]; then echo "gofmt needed:"; echo "$$out"; exit 1; fi
+
+vet:
+	cd src/engine && $(GO) vet ./...
+
+lint:
+	cd src/engine && staticcheck ./...
+
+# The tests read the model and the UI build outside this module: -count=1.
+test:
+	cd src/engine && $(GO) test -count=1 ./...
+
+test-race:
+	cd src/engine && $(GO) test -race -count=1 ./...
+
+# The taxi-engine image: the engine from the released modules and the UI
+# build of pilot-ui.
+images:
+	docker build --build-arg REASONR_BUILD=$(REASONR_BUILD) --build-context ui="$(PILOT_UI)/web" -f src/Dockerfile -t taxi-engine:0.1.0 .
