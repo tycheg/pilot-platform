@@ -6,12 +6,12 @@
 
 module: example.com/taxi/build
 binary: taxi-engine
-engine: github.com/tycheg/reasonr-engine v0.1.2
-port: github.com/tycheg/reasonr-engine/port v0.1.0
+engine: github.com/tycheg/reasonr-engine v0.2.0
+port: github.com/tycheg/reasonr-engine/port v0.2.0
 plugins:
-  - github.com/tycheg/reasonr-stateless/src v0.1.0
-  - github.com/tycheg/reasonr-postgres/src v0.1.0
-  - github.com/tycheg/reasonr-vault/src v0.1.0
+  - github.com/tycheg/reasonr-stateless/src v0.2.0
+  - github.com/tycheg/reasonr-postgres/src v0.2.0
+  - github.com/tycheg/reasonr-vault/src v0.2.0
   - example.com/taxi/engine/webhook v0.0.0
 replace:
   example.com/taxi/engine: .
