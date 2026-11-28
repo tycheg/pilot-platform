@@ -7,7 +7,7 @@ name: taxi-dev
 
 services:
   postgres:
-    image: postgres:17
+    image: postgres:19
     environment: { POSTGRES_USER: reasonr, POSTGRES_PASSWORD: reasonr, POSTGRES_DB: reasonr }
     volumes: ["postgres:/var/lib/postgresql/data"]
     healthcheck: { test: ["CMD", "pg_isready", "-U", "reasonr"], interval: 1s, retries: 30 }

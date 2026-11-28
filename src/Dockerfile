@@ -10,19 +10,19 @@
 #   cd ../pilot-model && reasonr test && reasonr dev   # the model on this image (reasonr.yaml)
 FROM scratch AS ui
 
-FROM golang:1.23 AS build
+FROM golang:1.27.4 AS build
 ARG REASONR_BUILD=v0.1.2
 RUN go install github.com/tycheg/reasonr-engine/cmd/reasonr-build@${REASONR_BUILD}
 WORKDIR /src/engine
 COPY src/engine/ ./
 RUN CGO_ENABLED=0 reasonr-build -f components.yaml -o /taxi-engine
 
-FROM node:20 AS uibuild
+FROM node:26.13.1 AS uibuild
 WORKDIR /ui
 COPY --from=ui / ./
 RUN rm -rf node_modules dist && npm ci && npm run build
 
-FROM gcr.io/distroless/static-debian12
+FROM gcr.io/distroless/static-debian13
 COPY --from=build /taxi-engine /taxi-engine
 COPY --from=uibuild /ui/dist /ui
 COPY engine.yaml /etc/taxi/
