@@ -5,10 +5,12 @@ GO ?= go
 # are checked against) and pilot-ui at the tag UI (the UI build in the
 # image), checked out by make deps into .deps/. PILOT_MODEL and PILOT_UI —
 # checkouts of them — take others.
-REASONR ?= v0.2.0
-REASONR_BUILD ?= v0.2.0
-MODEL ?= v0.2.0
-UI ?= v0.2.0
+# reasonr from reasonr-compiler at COMPILER, reasonrd from reasonr-dist at REASONR.
+COMPILER ?= v0.2.0
+REASONR ?= v0.2.2
+REASONR_BUILD ?= v0.2.1
+MODEL ?= v0.2.1
+UI ?= v0.2.1
 PILOT_MODEL ?= .deps/pilot-model
 PILOT_UI ?= .deps/pilot-ui
 export PILOT_MODEL := $(abspath $(PILOT_MODEL))
@@ -34,7 +36,7 @@ ui:
 	cd "$(PILOT_UI)/web" && npm ci --no-audit --no-fund && npm run build
 
 tools:
-	$(GO) install github.com/tycheg/reasonr-compiler/cmd/reasonr@$(REASONR)
+	$(GO) install github.com/tycheg/reasonr-compiler/cmd/reasonr@$(COMPILER)
 	$(GO) install github.com/tycheg/reasonr-dist/cmd/reasonrd@$(REASONR)
 	$(GO) install github.com/tycheg/reasonr-engine/cmd/reasonr-build@$(REASONR_BUILD)
 
@@ -57,4 +59,4 @@ test-race:
 # The taxi-engine image: the engine from the released modules and the UI
 # build of pilot-ui.
 images:
-	docker build --build-arg REASONR_BUILD=$(REASONR_BUILD) --build-context ui="$(PILOT_UI)/web" -f src/Dockerfile -t taxi-engine:0.2.0 .
+	docker build --build-arg REASONR_BUILD=$(REASONR_BUILD) --build-context ui="$(PILOT_UI)/web" -f src/Dockerfile -t taxi-engine:0.2.1 .
