@@ -6,11 +6,11 @@ GO ?= go
 # image), checked out by make deps into .deps/. PILOT_MODEL and PILOT_UI —
 # checkouts of them — take others.
 # reasonr from reasonr-compiler at COMPILER, reasonrd from reasonr-dist at REASONR.
-COMPILER ?= v0.3.2
-REASONR ?= v0.3.0
-REASONR_BUILD ?= v0.3.0
-MODEL ?= v0.3.0
-UI ?= v0.3.0
+COMPILER ?= v0.3.3
+REASONR ?= v0.3.1
+REASONR_BUILD ?= v0.3.1
+MODEL ?= v0.4.0
+UI ?= v0.4.0
 PILOT_MODEL ?= .deps/pilot-model
 PILOT_UI ?= .deps/pilot-ui
 export PILOT_MODEL := $(abspath $(PILOT_MODEL))
@@ -56,7 +56,7 @@ test:
 test-race:
 	cd src/engine && $(GO) test -race -count=1 ./...
 
-# The taxi-engine image: the engine from the released modules and the UI
+# The fareline-engine image: the engine from the released modules and the UI
 # build of pilot-ui.
 images:
-	docker build --build-arg REASONR_BUILD=$(REASONR_BUILD) --build-context ui="$(PILOT_UI)/web" -f src/Dockerfile -t taxi-engine:0.3.0 .
+	docker build --build-arg REASONR_BUILD=$(REASONR_BUILD) --build-context ui="$(PILOT_UI)/web" -f src/Dockerfile -t fareline-engine:0.4.0 .

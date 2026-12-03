@@ -18,7 +18,7 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-// TestEngine: the taxi engine builds from its manifest (components.yaml,
+// TestEngine: the Fareline engine builds from its manifest (components.yaml,
 // reasonr-build from the PATH: make tools), agrees with the platform
 // configurations (../../engine*.yaml), publishes the events of the model
 // (pilot-model of the pinned version: make deps, or PILOT_MODEL) to the
@@ -31,7 +31,7 @@ func TestEngine(t *testing.T) {
 	platform := filepath.Join("..", "..")
 	model := filepath.Join(dep(t, "PILOT_MODEL", "pilot-model"), "src")
 	dir := t.TempDir()
-	bin := filepath.Join(dir, "taxi-engine")
+	bin := filepath.Join(dir, "fareline-engine")
 	if out, err := exec.Command("reasonr-build", "-f", "components.yaml", "-o", bin).CombinedOutput(); err != nil {
 		t.Fatalf("reasonr-build (make tools): %v\n%s", err, out)
 	}
@@ -61,7 +61,7 @@ func TestEngine(t *testing.T) {
 			args = append(args, "--test")
 		}
 		if out, err := exec.Command(bin, append(args, model)...).CombinedOutput(); err != nil {
-			t.Fatalf("taxi-engine check %s: %v\n%s", c.name, err, out)
+			t.Fatalf("fareline-engine check %s: %v\n%s", c.name, err, out)
 		}
 	}
 	// The debugging environment (compose.dev.yaml) is the same engine in
@@ -104,23 +104,23 @@ crypto:
 		_ = cmd.Process.Signal(os.Interrupt)
 		_ = cmd.Wait()
 		if t.Failed() {
-			t.Logf("taxi-engine:\n%s", log.String())
+			t.Logf("fareline-engine:\n%s", log.String())
 		}
 	}()
-	c1 := "00000000-0000-0000-0000-0000000000c1"
+	r1 := "00000000-0000-0000-0000-0000000000a1"
 	for deadline := time.Now().Add(15 * time.Second); ; time.Sleep(50 * time.Millisecond) {
-		req, _ := http.NewRequest(http.MethodPost, "http://"+addr+"/api/Customer/"+c1+"/SignUp", strings.NewReader(`{"phoneNumber":"+79990000000"}`))
-		req.Header.Set("Authorization", "Test actor=Customer:"+c1)
+		req, _ := http.NewRequest(http.MethodPost, "http://"+addr+"/api/Region/"+r1+"/Add", strings.NewReader(region))
+		req.Header.Set("Authorization", "Test role=admin")
 		if resp, err := http.DefaultClient.Do(req); err == nil {
 			body, _ := io.ReadAll(resp.Body)
 			resp.Body.Close()
 			if resp.StatusCode != http.StatusOK {
-				t.Fatalf("SignUp: %d %s", resp.StatusCode, body)
+				t.Fatalf("Region.Add: %d %s", resp.StatusCode, body)
 			}
 			break
 		}
 		if time.Now().After(deadline) {
-			t.Fatal("taxi-engine did not start")
+			t.Fatal("fareline-engine did not start")
 		}
 	}
 	// The engine serves its own UI build at /ui/.
@@ -138,14 +138,18 @@ crypto:
 		mu.Lock()
 		got := strings.Join(types, " ")
 		mu.Unlock()
-		if strings.Contains(got, "Customer.signedUp") {
+		if strings.Contains(got, "Region.added") {
 			return
 		}
 		if time.Now().After(deadline) {
-			t.Fatalf("Customer.signedUp did not reach the webhook: %q", got)
+			t.Fatalf("Region.added did not reach the webhook: %q", got)
 		}
 	}
 }
+
+// region is the body of Region.Add, a command of the company administrator
+// (the role admin) that publishes Region.added.
+const region = `{"regionName":"Texas","regionCountry":"US","regionZone":"America/Chicago"}`
 
 // pgSchema creates the test's own database schema and returns a DSN with it.
 func pgSchema(t *testing.T, dsn string) string {
@@ -154,7 +158,7 @@ func pgSchema(t *testing.T, dsn string) string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	schema := fmt.Sprintf("taxi_dev_%d", time.Now().UnixNano()%1e12)
+	schema := fmt.Sprintf("fareline_dev_%d", time.Now().UnixNano()%1e12)
 	if _, err := conn.Exec(ctx, "create schema "+schema); err != nil {
 		t.Fatal(err)
 	}
@@ -209,28 +213,28 @@ func dev(t *testing.T, bin, cfg, model, dsn string) {
 		_ = cmd.Process.Signal(os.Interrupt)
 		_ = cmd.Wait()
 		if t.Failed() {
-			t.Logf("taxi-engine dev:\n%s", log.String())
+			t.Logf("fareline-engine dev:\n%s", log.String())
 		}
 	}()
 	id := fmt.Sprintf("00000000-0000-0000-0000-%012d", time.Now().UnixNano()%1e12)
 	call := func() (int, string) {
 		for deadline := time.Now().Add(30 * time.Second); ; time.Sleep(50 * time.Millisecond) {
-			req, _ := http.NewRequest(http.MethodPost, "http://"+addr+strings.Replace("/api/Customer/{id}/SignUp", "{id}", id, 1), strings.NewReader(`{"phoneNumber":"+79990000000"}`))
-			req.Header.Set("Authorization", "Test actor=Customer:"+id)
+			req, _ := http.NewRequest(http.MethodPost, "http://"+addr+"/api/Region/"+id+"/Add", strings.NewReader(region))
+			req.Header.Set("Authorization", "Test role=admin")
 			if resp, err := http.DefaultClient.Do(req); err == nil {
 				body, _ := io.ReadAll(resp.Body)
 				resp.Body.Close()
 				return resp.StatusCode, string(body)
 			}
 			if time.Now().After(deadline) {
-				t.Fatal("taxi-engine dev did not start")
+				t.Fatal("fareline-engine dev did not start")
 			}
 		}
 	}
 	if code, body := call(); code != http.StatusOK {
 		t.Fatalf("dev: %d %s", code, body)
 	}
-	f, err := os.OpenFile(filepath.Join(src, "contexts", "Ordering", "types.rr"), os.O_APPEND|os.O_WRONLY, 0)
+	f, err := os.OpenFile(filepath.Join(src, "contexts", "Geo", "types.rr"), os.O_APPEND|os.O_WRONLY, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -241,7 +245,7 @@ func dev(t *testing.T, bin, cfg, model, dsn string) {
 			t.Fatal("the engine was not rebuilt after the model edit")
 		}
 	}
-	if code, body := call(); code != http.StatusUnprocessableEntity || !strings.Contains(body, "alreadyRegistered") {
+	if code, body := call(); code != http.StatusUnprocessableEntity || !strings.Contains(body, "alreadyExists") {
 		t.Fatalf("after the rebuild: %d %s", code, body)
 	}
 }

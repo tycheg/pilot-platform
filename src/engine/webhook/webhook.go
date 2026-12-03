@@ -1,8 +1,8 @@
-// Package webhook is the taxi engine's own adapter: the webhook event bus.
+// Package webhook is the Fareline engine's own adapter: the webhook event bus.
 // Each event and notification of the model is a POST to the analytics
 // service address in the CloudEvents 1.0 format (HTTP, binary mode): the
 // attributes are ce-* headers, the body is the arguments in canonical JSON.
-// The engine build plugs it in (cmd/taxi-engine):
+// The engine build plugs it in (cmd/fareline-engine):
 //
 //	events: audit
 //	bus: { type: webhook, url: http://analytics:8091/events, timeout: 5s }

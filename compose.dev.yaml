@@ -1,9 +1,9 @@
-# The environment for debugging the model on the taxi platform (reasonr dev): PostgreSQL and
+# The environment for debugging the model on the Fareline platform (reasonr dev): PostgreSQL and
 # the engine in test mode on engine.dev.yaml. In the image —
 # /etc/reasonr/dev/compose.yaml; reasonr dev sets REASONR_IMAGE (the image),
 # REASONR_MODEL (the model sources), REASONR_ARGS (reasonrd dev flags) and
 # the project modules: REASONR_MODULES_DIR (their copy) and REASONR_MODULES.
-name: taxi-dev
+name: fareline-dev
 
 services:
   postgres:

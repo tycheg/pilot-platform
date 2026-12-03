@@ -47,5 +47,5 @@ jobs:
           make lint
       - name: test
         run: make test-race
-      - name: the taxi-engine image
+      - name: the fareline-engine image
         run: make images

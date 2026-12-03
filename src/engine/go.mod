@@ -1,4 +1,4 @@
-module example.com/taxi/engine
+module example.com/fareline/engine
 
 go 1.27.4
 
