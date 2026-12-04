@@ -6,11 +6,11 @@ GO ?= go
 # image), checked out by make deps into .deps/. PILOT_MODEL and PILOT_UI —
 # checkouts of them — take others.
 # reasonr from reasonr-compiler at COMPILER, reasonrd from reasonr-dist at REASONR.
-COMPILER ?= v0.4.0
-REASONR ?= v0.4.0
-REASONR_BUILD ?= v0.4.0
-MODEL ?= v0.5.0
-UI ?= v0.5.0
+COMPILER ?= v0.5.0
+REASONR ?= v0.5.0
+REASONR_BUILD ?= v0.5.0
+MODEL ?= v0.6.0
+UI ?= v0.6.0
 PILOT_MODEL ?= .deps/pilot-model
 PILOT_UI ?= .deps/pilot-ui
 export PILOT_MODEL := $(abspath $(PILOT_MODEL))
@@ -59,4 +59,4 @@ test-race:
 # The fareline-engine image: the engine from the released modules and the UI
 # build of pilot-ui.
 images:
-	docker build --build-arg REASONR_BUILD=$(REASONR_BUILD) --build-context ui="$(PILOT_UI)/web" -f src/Dockerfile -t fareline-engine:0.5.0 .
+	docker build --build-arg REASONR_BUILD=$(REASONR_BUILD) --build-context ui="$(PILOT_UI)/web" -f src/Dockerfile -t fareline-engine:0.6.0 .
