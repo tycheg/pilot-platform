@@ -39,6 +39,11 @@ auth:
     actor:  { claim: sub, type: { claim: actor_type } }
     roles:  { claim: roles }
 
+# Administrators act as a user of an app (X-Reasonr-Act-As) to see what the
+# user sees; every command made so is logged with the administrator.
+impersonation:
+  roles: [admin]
+
 tenants:
   default: {}
 
