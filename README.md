@@ -19,7 +19,7 @@ reasonr-build -f components.yaml -o fareline-engine   # the engine from its mani
 ./fareline-engine check --config ../../engine.yaml ../../.deps/pilot-model/src   # configuration against the model
 cd ../..
 make check           # gofmt, vet, staticcheck; the adapter and the engine built by reasonr-build (with REASONR_TEST_POSTGRES, the debug environment too)
-make images          # fareline-engine:0.6.0 from the released modules and the UI build of pilot-ui
+make images          # fareline-engine:0.7.0 from the released modules and the UI build of pilot-ui
 ```
 
 Product engineers get the image, not this directory: the model names it in `reasonr.yaml`, and `reasonr test` and `reasonr dev` run the model in it (the [pilot-model README](https://github.com/tycheg/pilot-model#readme)). `reasonr dev` takes `/etc/reasonr/dev/compose.yaml` from the image and starts it with `REASONR_IMAGE` (the image), `REASONR_MODEL` (model sources), `REASONR_ARGS` (`reasonrd dev` flags) and `REASONR_PORT` (host port, 8080 by default). The engine test checks `engine.dev.yaml` and, with `REASONR_TEST_POSTGRES`, runs the engine on it: data in the database survives rebuilds when the model changes.
