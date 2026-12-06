@@ -23,7 +23,9 @@ import (
 // to its row on the boards is reported (p50, p95, max). The engine is
 // FARELINE_ENGINE (a built engine or reasonrd), else built from the
 // manifest (make tools); the model is pilot-model (make deps, or
-// PILOT_MODEL); with REASONR_TEST_POSTGRES the engine runs on PostgreSQL.
+// PILOT_MODEL); with REASONR_TEST_POSTGRES the engine runs on PostgreSQL,
+// with FARELINE_CONFIG on the engine and stores of that file (an engine
+// kind the binary has).
 func TestLiveBoard(t *testing.T) {
 	if testing.Short() {
 		t.Skip("a load test")
@@ -40,7 +42,13 @@ func TestLiveBoard(t *testing.T) {
 	}
 	addr := freeAddr(t)
 	stores := "stores:\n  main: { type: memory }\n"
-	if dsn := os.Getenv("REASONR_TEST_POSTGRES"); dsn != "" {
+	if path := os.Getenv("FARELINE_CONFIG"); path != "" {
+		data, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		stores = strings.TrimRight(string(data), "\n") + "\n"
+	} else if dsn := os.Getenv("REASONR_TEST_POSTGRES"); dsn != "" {
 		t.Setenv("REASONR_DSN", pgSchema(t, dsn))
 		stores = "engine: stateless\nstores:\n  main: { type: postgres, dsn_env: REASONR_DSN, tenancy: rls }\n"
 	}
@@ -76,9 +84,9 @@ func TestLiveBoard(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	type sighting struct {
-		sub int
+		sub  int
 		ride string
-		at  time.Time
+		at   time.Time
 	}
 	var mu sync.Mutex
 	var seen []sighting
