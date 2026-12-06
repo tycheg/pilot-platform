@@ -19,7 +19,7 @@ notifications:
 ingress:
   - type: http
     listen: ":8080"
-    ui: { dir: /ui }
+    ui: { dir: /ui, map: { style: /ui/map/fareline-light.json, style_dark: /ui/map/fareline-dark.json } }
 
 tenants:
   default: {}

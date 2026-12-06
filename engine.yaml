@@ -30,6 +30,8 @@ ingress:
     codec: json
     ui:
       dir: /ui
+      # Every map of every app in the Fareline style (pilot-ui writes it into the build)
+      map: { style: /ui/map/fareline-light.json, style_dark: /ui/map/fareline-dark.json }
       auth: { oidc: { issuer: https://idp.example.com, client_id: fareline-web, scopes: [openid, profile] } }
 
 auth:
