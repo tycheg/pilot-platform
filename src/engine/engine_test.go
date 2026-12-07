@@ -234,7 +234,7 @@ func dev(t *testing.T, bin, cfg, model, dsn string) {
 	if code, body := call(); code != http.StatusOK {
 		t.Fatalf("dev: %d %s", code, body)
 	}
-	f, err := os.OpenFile(filepath.Join(src, "contexts", "Geo", "types.rr"), os.O_APPEND|os.O_WRONLY, 0)
+	f, err := os.OpenFile(filepath.Join(src, "contexts", "Geo", "model", "types.rr"), os.O_APPEND|os.O_WRONLY, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
