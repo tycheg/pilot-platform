@@ -3,13 +3,17 @@
 | | |
 |---|---|
 | **Purpose** | The plan of the pilot: rewriting a real application in ReasonR. The framework roadmap is in the [compiler](https://github.com/tycheg/reasonr-compiler/blob/main/docs/roadmap.md); the items here keep their framework numbers |
-| **Updated** | 2026-11-28 |
+| **Updated** | 2026-12-08 |
 
 The pilot repositories (`pilot-model`, `pilot-integrations`, `pilot-ui`, `pilot-platform`) start as the taxi example split by access and work end to end from day one; the pilot replaces the model.
 
 ## Items
 
 14. **Pilot:** rewrite a real application in ReasonR by product engineers and an agent. The metrics of the former stage 9: the share of logic in ReasonR, the time from a requirement to production, defects.
+    1. **A showcase of the language and the engine** (after the authentication plan 0035). The pilot may be incomplete, but it shows as much as it can:
+       - repeated CRUD is trimmed: reference data, tags, schedules, part of messaging and telephony;
+       - the features it does not show yet go where the project needs them: projections for the ride report, `forget` for deleting a rider's account, the inner entity `Job.Offer`, Corporate's booking API under the API contract, a feature flag;
+       - the native modules H3 and Earth move into the pilot's repository `pilot-geo`, with a feature that uses them: the driver approaching and arriving by distance, a detour check, the car's heading on the map.
 17. **Adoption.**
     1. Interactive training based on tests.
     2. Testing the knowledge of processes.
