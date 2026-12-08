@@ -9,6 +9,9 @@ GO ?= go
 COMPILER ?= v0.7.2
 REASONR ?= v0.7.2
 REASONR_BUILD ?= v0.7.2
+# reasonr-auth: the realm of a tenant from the model (deploy/keycloak).
+AUTH ?= v0.7.2
+TENANT ?= default
 MODEL ?= v0.7.2
 UI ?= v0.7.2
 PILOT_MODEL ?= .deps/pilot-model
@@ -16,7 +19,7 @@ PILOT_UI ?= .deps/pilot-ui
 export PILOT_MODEL := $(abspath $(PILOT_MODEL))
 export PILOT_UI := $(abspath $(PILOT_UI))
 
-.PHONY: all check deps ui tools fmt-check vet lint test test-race images
+.PHONY: all check deps ui tools fmt-check vet lint test test-race images realm
 
 all: check
 
@@ -39,6 +42,18 @@ tools:
 	$(GO) install github.com/tycheg/reasonr-compiler/cmd/reasonr@$(COMPILER)
 	$(GO) install github.com/tycheg/reasonr-dist/cmd/reasonrd@$(REASONR)
 	$(GO) install github.com/tycheg/reasonr-engine/cmd/reasonr-build@$(REASONR_BUILD)
+	$(GO) install github.com/tycheg/reasonr-auth/cmd/reasonr-auth@$(AUTH)
+
+# The Keycloak realm of the tenant TENANT from the pinned model
+# (deploy/keycloak/README.md): the riders' and drivers' apps sign in by
+# phone, agents through the client mcp, the external systems' service
+# accounts by the master secret in REASONR_SYSTEMS_SECRET.
+realm:
+	mkdir -p deploy/keycloak/realms
+	cd "$(PILOT_MODEL)" && reasonr-auth realm --tenant $(TENANT) --title Fareline \
+	  --engine https://app.fareline.example.com --internal http://fareline-engine:8080 \
+	  --smtp smtp.fareline.example.com:587 --from noreply@fareline.example.com \
+	  --phone Rider,Driver --agents src > $(CURDIR)/deploy/keycloak/realms/$(TENANT).json
 
 fmt-check:
 	@out=$$(gofmt -l src); if [ -n "$$out" ]; then echo "gofmt needed:"; echo "$$out"; exit 1; fi

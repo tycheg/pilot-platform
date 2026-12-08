@@ -1,5 +1,5 @@
 # The production configuration of the Fareline engine (the fareline-engine image): PostgreSQL, the webhook
-# bus to analytics, integrations over HTTP, the own UI build, sign-in by OIDC.
+# bus to analytics, integrations over HTTP, the own UI build, sign-in through Keycloak.
 # The check before a start uses the same engine: fareline-engine check --config engine.yaml <model>.
 engine: stateless
 
@@ -32,13 +32,26 @@ ingress:
       dir: /ui
       # Every map of every app in the Fareline style (pilot-ui writes it into the build)
       map: { style: /ui/map/fareline-light.json, style_dark: /ui/map/fareline-dark.json }
-      auth: { oidc: { issuer: https://idp.example.com, client_id: fareline-web, scopes: [openid, profile] } }
+      # The engine keeps people's sessions (reasonr-auth plan 0035): staff on
+      # Keycloak's pages, riders and drivers by phone on the apps' own screens
+      # (the code through Twilio Verify).
+      auth:
+        session:
+          public: https://app.fareline.example.com
+          key_env: REASONR_SESSION_KEY
+          phone: { verify: { type: twilio, account_env: TWILIO_ACCOUNT, token_env: TWILIO_TOKEN, service: VA00000000000000000000000000000000 } }
 
 auth:
+  # People and the external systems' service accounts: a Keycloak realm per
+  # tenant (a taxi company), made from the model (deploy/keycloak).
+  - type: oidc
+    issuer: https://sso.fareline.example.com/realms/{tenant}
+    actor: { type: Auth.User }
+    machine: client_id
+  # The integration service (fareline-integrations): its tokens for every tenant.
   - type: jwt
-    jwks: https://idp.example.com/.well-known/jwks.json
+    jwks: https://fareline-integrations:8090/.well-known/jwks.json
     tenant: { claim: tid, any: "*" }
-    actor:  { claim: sub, type: { claim: actor_type } }
     roles:  { claim: roles }
 
 # Administrators act as a user of an app (X-Reasonr-Act-As) to see what the

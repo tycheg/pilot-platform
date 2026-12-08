@@ -1,0 +1,35 @@
+# Applies the generated realms (config map fareline-realms) to Keycloak:
+# keycloak-config-cli is idempotent, so a release runs it every time.
+# Non-root, nothing privileged.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: fareline-realms
+spec:
+  backoffLimit: 3
+  template:
+    spec:
+      restartPolicy: OnFailure
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: keycloak-config-cli
+          image: adorsys/keycloak-config-cli:latest-26
+          env:
+            - { name: KEYCLOAK_URL, value: "http://keycloak:8080" }
+            - { name: KEYCLOAK_USER, value: admin }
+            - name: KEYCLOAK_PASSWORD
+              valueFrom: { secretKeyRef: { name: keycloak-admin, key: password } }
+            - { name: IMPORT_FILES_LOCATIONS, value: "/realms/*.json" }
+            # Users and the roles given to them belong to the tenant's administrator.
+            - { name: IMPORT_MANAGED_USER, value: no-delete }
+          volumeMounts:
+            - { name: realms, mountPath: /realms }
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: [ALL] }
+      volumes:
+        - name: realms
+          configMap: { name: fareline-realms }
