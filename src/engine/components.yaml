@@ -7,7 +7,7 @@
 
 module: example.com/fareline/build
 binary: fareline-engine
-engine: github.com/tycheg/reasonr-engine v0.7.2
+engine: github.com/tycheg/reasonr-engine v0.7.3
 port: github.com/tycheg/reasonr-engine/port v0.7.1
 plugins:
   - github.com/tycheg/reasonr-stateless/src v0.7.1
