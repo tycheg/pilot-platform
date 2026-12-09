@@ -43,16 +43,14 @@ ingress:
 
 auth:
   # People and the external systems' service accounts: a Keycloak realm per
-  # tenant (a taxi company), made from the model (deploy/keycloak).
+  # tenant (a taxi company), made from the model (deploy/keycloak). The
+  # integration service (fareline-integrations --keycloak) and the identity
+  # service (reasonr-auth serve) answer as the service accounts
+  # system-<role> by client credentials.
   - type: oidc
     issuer: https://sso.fareline.example.com/realms/{tenant}
     actor: { type: Auth.User }
     machine: client_id
-  # The integration service (fareline-integrations): its tokens for every tenant.
-  - type: jwt
-    jwks: https://fareline-integrations:8090/.well-known/jwks.json
-    tenant: { claim: tid, any: "*" }
-    roles:  { claim: roles }
 
 # Administrators act as a user of an app (X-Reasonr-Act-As) to see what the
 # user sees; every command made so is logged with the administrator.
