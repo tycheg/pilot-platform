@@ -47,11 +47,13 @@ tools:
 # The Keycloak realm of the tenant TENANT from the pinned model
 # (deploy/keycloak/README.md): the riders' and drivers' apps sign in by
 # phone, agents through the client mcp, the external systems' service
-# accounts by the master secret in REASONR_SYSTEMS_SECRET.
+# accounts by the master secret in REASONR_SYSTEMS_SECRET. Keycloak calls
+# the engine's phone provider at its public address: in production mode
+# it takes no plain-HTTP address but a local one.
 realm:
 	mkdir -p deploy/keycloak/realms
 	cd "$(PILOT_MODEL)" && reasonr-auth realm --tenant $(TENANT) --title Fareline \
-	  --engine https://app.fareline.example.com --internal http://fareline-engine:8080 \
+	  --engine https://app.fareline.example.com \
 	  --smtp smtp.fareline.example.com:587 --from noreply@fareline.example.com \
 	  --phone Rider,Driver --agents src > $(CURDIR)/deploy/keycloak/realms/$(TENANT).json
 
