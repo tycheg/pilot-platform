@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Purpose** | The plan of the pilot: rewriting a real application in ReasonR. The framework roadmap is in the [compiler](https://github.com/tycheg/reasonr-compiler/blob/main/docs/roadmap.md); the items here keep their framework numbers |
-| **Updated** | 2026-12-09 |
+| **Updated** | 2026-12-12 |
 
 The pilot repositories (`pilot-model`, `pilot-integrations`, `pilot-ui`, `pilot-platform`) start as the taxi example split by access and work end to end from day one; the pilot replaces the model.
 
@@ -14,10 +14,5 @@ The pilot repositories (`pilot-model`, `pilot-integrations`, `pilot-ui`, `pilot-
        - repeated CRUD is trimmed: reference data, tags, schedules, part of messaging and telephony;
        - the features it does not show yet go where the project needs them: projections for the ride report, `forget` for deleting a rider's account, the inner entity `Job.Offer`, Corporate's booking API under the API contract, a feature flag;
        - the native modules H3 and Earth move into the pilot's repository `pilot-geo`, with a feature that uses them: the driver approaching and arriving by distance, a detour check, the car's heading on the map.
-17. **Adoption.**
-    1. Interactive training based on tests.
-    2. Testing the knowledge of processes.
-    3. Documentation based on tests, recording videos.
-    4. A help bot on the functionality.
 
-After the pilot the framework continues with its own roadmap: the documentation (with the pilot's own, in English), the software factory, the mobile apps (framework items 14–16).
+After the pilot the framework continues with its own roadmap: the documentation (with the pilot's own, in English), the release automation, delivery and the mobile apps (framework items 14–17). Adoption (training, process knowledge tests, docs and videos from tests, a help bot) went back to the framework roadmap on 2026-12-12 (item 18).
